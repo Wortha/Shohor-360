@@ -1,0 +1,592 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>My Profile – Shohor 360</title>
+  <link rel="icon" type="image/png" href="Images/main logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { 
+      font-family: Poppins, Arial, sans-serif; 
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+    }
+    
+    #profile-section { 
+      max-width: 900px; 
+      margin: 20px auto; 
+      padding: 24px;
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    .profile-header {
+      background: var(--bg-card);
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px var(--shadow);
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    
+    .profile-pic-section {
+      text-align: center;
+    }
+    
+    #profilePicPreview {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--primary);
+      box-shadow: 0 8px 24px rgba(12, 60, 1, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 16px;
+    }
+    
+    #profilePicPreview:hover {
+      transform: scale(1.05) rotate(5deg);
+      box-shadow: 0 12px 32px rgba(12, 60, 1, 0.4);
+    }
+    
+    .profile-info {
+      flex: 1;
+    }
+    
+    .profile-info h2 {
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      font-size: 32px;
+    }
+    
+    #profilePicInput {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 2px dashed var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    #nameInput {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+    
+    #nameInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(12, 60, 1, 0.1);
+    }
+    
+    #updateProfileBtn {
+      width: 100%;
+    }
+    
+    .posts-section {
+      background: var(--bg-card);
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px var(--shadow);
+    }
+    
+    .posts-section h3 {
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .posts-section h3::before {
+      content: '📝';
+      font-size: 28px;
+    }
+    
+    .post-card {
+      background: var(--bg-main);
+      border: 2px solid var(--border);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+    
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+      border-color: var(--primary);
+    }
+    
+    .post-card-content {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    
+    .post-card img.post-img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    
+    .post-details {
+      flex: 1;
+    }
+    
+    .post-card h4 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    
+    .post-card p {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    
+    .post-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    
+    .actions .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .actions .btn.edit {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .actions .btn.edit:hover {
+      background: var(--accent-light);
+      transform: translateY(-2px);
+    }
+    
+    .actions .btn.danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .actions .btn.danger:hover {
+      background: #e53e3e;
+      transform: translateY(-2px);
+    }
+    
+    .empty-posts {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    
+    .empty-posts::before {
+      content: '📝';
+      font-size: 64px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a href="dashboard.html"><img src="Images/main logo.png" alt="Shohor 360" class="logo"></a>
+    <div class="title"><h1>shohor <span>360</span></h1></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <button id="langBtn" class="btn">En/বাং</button>
+      <button id="themeBtn" class="btn">Theme</button>
+      <span id="topUser" style="display:flex;align-items:center;gap:8px;"></span>
+    </div>
+  </header>
+  
+  <main id="profile-section">
+    <div class="profile-header">
+      <div class="profile-pic-section">
+        <img id="profilePicPreview" src="Images/default-avatar.png" alt="Profile Picture">
+        <input type="file" id="profilePicInput" accept="image/*">
+      </div>
+      
+      <div class="profile-info">
+        <h2>My Profile</h2>
+        <input type="text" id="nameInput" placeholder="Your Name">
+        <button id="updateProfileBtn" class="btn primary">Update Profile</button>
+      </div>
+    </div>
+    
+    <div class="posts-section">
+      <h3>Your Posts</h3>
+      <div id="yourPosts">
+        <div class="loading">Loading your posts...</div>
+      </div>
+    </div>
+  </main>
+  
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, collection, query, where, orderBy, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBgP4ot9wUtZUeFXhqOZ7DemJLj84OdcQ",
+      authDomain: "shohor360-bywor.firebaseapp.com",
+      projectId: "shohor360-bywor",
+      storageBucket: "shohor360-bywor.firebasestorage.app",
+      messagingSenderId: "422773808409",
+      appId: "1:422773808409:web:4b00585cc4f79c5afc7988"
+    };
+    
+    // ImgBB API Key for image uploads
+    const imgbbAPIKey = "cc4df673f616f604d8008711a3d8374f";
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    
+    const profilePicInput = document.getElementById('profilePicInput');
+    const nameInput = document.getElementById('nameInput');
+    const profilePicPreview = document.getElementById('profilePicPreview');
+    const updateBtn = document.getElementById('updateProfileBtn');
+    const yourPosts = document.getElementById('yourPosts');
+    const topUser = document.getElementById('topUser');
+    const themeBtn = document.getElementById('themeBtn');
+    
+    // Theme toggle
+    function loadTheme() {
+      const theme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    }
+    
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+    }
+    
+    themeBtn.addEventListener('click', toggleTheme);
+    loadTheme();
+    
+    // Preview selected image
+    profilePicInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profilePicPreview.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'signin.html';
+        return;
+      }
+      
+      console.log("Loading profile for user:", user.uid);
+      
+      // Load user profile
+      const userRef = doc(db, 'users', user.uid);
+      const userSnap = await getDoc(userRef);
+      
+      if (userSnap.exists()) {
+        const data = userSnap.data();
+        nameInput.value = data.name || '';
+        profilePicPreview.src = data.profilePic || 'Images/default-avatar.png';
+        
+        topUser.innerHTML = `
+          <img src="${data.profilePic || 'Images/default-avatar.png'}" 
+               width="36" height="36" 
+               style="border-radius:50%;object-fit:cover;border:2px solid white;">
+          <a href="profile.html" style="color:white;text-decoration:none;font-weight:600;">${data.name || user.email}</a>
+          <button id="logoutBtn" class="btn">Logout</button>
+        `;
+        
+        document.getElementById('logoutBtn').addEventListener('click', async() => {
+          await signOut(auth);
+          window.location.href='index.html';
+        });
+      }
+      
+      // Load user's posts
+      await loadUserPosts(user.uid);
+      
+      // Update profile button
+      updateBtn.addEventListener('click', async () => {
+        updateBtn.disabled = true;
+        updateBtn.textContent = 'Updating...';
+        
+        try {
+          let photoURL = profilePicPreview.src;
+          
+          // Upload new profile picture if selected
+          if (profilePicInput.files.length > 0) {
+            const file = profilePicInput.files[0];
+            
+            // Validate file
+            if (!file.type.startsWith('image/')) {
+              alert('Please select a valid image file!');
+              updateBtn.disabled = false;
+              updateBtn.textContent = 'Update Profile';
+              return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+              alert('Image size must be less than 5MB!');
+              updateBtn.disabled = false;
+              updateBtn.textContent = 'Update Profile';
+              return;
+            }
+            
+            updateBtn.textContent = 'Uploading image...';
+            
+            // Upload to ImgBB
+            const formData = new FormData();
+            formData.append("image", file);
+            
+            const response = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbAPIKey}`, {
+              method: "POST",
+              body: formData
+            });
+            
+            if (!response.ok) {
+              throw new Error('ImgBB upload failed');
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error('ImgBB returned error');
+            }
+            
+            photoURL = data.data.url;
+            console.log('New profile picture URL:', photoURL);
+          }
+          
+          updateBtn.textContent = 'Saving...';
+          
+          // Update Firestore
+          await updateDoc(userRef, {
+            name: nameInput.value,
+            profilePic: photoURL
+          });
+          
+          alert('Profile updated successfully!');
+          
+          // Refresh page to show updated info
+          window.location.reload();
+        } catch (error) {
+          console.error('Update failed:', error);
+          alert('Update failed: ' + error.message);
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Update Profile';
+        }
+      });
+    });
+    
+    async function loadUserPosts(uid) {
+      yourPosts.innerHTML = '<div class="loading">Loading your posts...</div>';
+      
+      try {
+        console.log("Loading posts for user:", uid);
+        
+        const q = query(
+          collection(db, 'posts'), 
+          where('userId', '==', uid),
+          orderBy('createdAt', 'desc')
+        );
+        const snaps = await getDocs(q);
+        
+        console.log("Posts found:", snaps.size);
+        
+        yourPosts.innerHTML = '';
+        
+        if (snaps.empty) {
+          yourPosts.innerHTML = '<div class="empty-posts"><p>No posts yet. Start sharing!</p></div>';
+          return;
+        }
+        
+        snaps.forEach(docSnap => {
+          const d = docSnap.data();
+          const postId = docSnap.id;
+          
+          console.log("Rendering post:", postId, d.title);
+          
+          const el = document.createElement('div');
+          el.className = 'post-card';
+          el.innerHTML = `
+            <div class="post-card-content">
+              ${d.imageUrl ? `<img class="post-img" src="${d.imageUrl}" alt="Post image">` : ''}
+              <div class="post-details">
+                <h4>${escapeHtml(d.title)}</h4>
+                <p>${escapeHtml(d.content)}</p>
+                <div class="post-meta">
+                  ${escapeHtml(d.category || 'General')} • 
+                  ${d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : 'Recently'} •
+                  Status: <strong>${escapeHtml(d.status || 'Pending')}</strong>
+                </div>
+                <div class="actions">
+                  <button class="btn edit">✏️ Edit</button>
+                  <button class="btn danger">🗑️ Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          const editBtn = el.querySelector('.edit');
+          const delBtn = el.querySelector('.danger');
+          
+          editBtn.addEventListener('click', async () => {
+            const newTitle = prompt('Edit title:', d.title);
+            const newContent = prompt('Edit content:', d.content);
+            
+            if (newTitle === null || newContent === null) return;
+            
+            try {
+              await updateDoc(doc(db, 'posts', postId), {
+                title: newTitle || d.title,
+                content: newContent || d.content
+              });
+              alert('Post updated!');
+              loadUserPosts(uid);
+            } catch (e) {
+              console.error(e);
+              alert('Update failed: ' + e.message);
+            }
+          });
+          
+          delBtn.addEventListener('click', async () => {
+            if (!confirm('Delete this post? This action cannot be undone.')) return;
+            
+            try {
+              await deleteDoc(doc(db, 'posts', postId));
+              alert('Post deleted!');
+              loadUserPosts(uid);
+            } catch (e) {
+              console.error(e);
+              alert('Delete failed: ' + e.message);
+            }
+          });
+          
+          yourPosts.appendChild(el);
+        });
+      } catch (error) {
+        console.error('Error loading posts:', error);
+        yourPosts.innerHTML = '<div class="empty-posts"><p>Error loading posts: ' + error.message + '</p></div>';
+      }
+    }
+    
+    function escapeHtml(s) {
+      if (!s) return '';
+      return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    }
+
+
+ // ------------------------ LANGUAGE SYSTEM ------------------------
+
+const langBtn = document.getElementById('langBtn');
+
+const translations = {
+  en: {
+    langBtn: "En/বাং",
+    myProfile: "My Profile",
+    updateProfile: "Update Profile",
+    yourPosts: "Your Posts",
+    noPosts: "No posts yet. Start sharing!",
+    loadingPosts: "Loading your posts...",
+    edit: "✏️ Edit",
+    delete: "🗑️ Delete",
+    namePlaceholder: "Your Name",
+    fileLabel: "Choose file"
+  },
+
+  bn: {
+    langBtn: "En/বাং",
+    myProfile: "আমার প্রোফাইল",
+    updateProfile: "প্রোফাইল আপডেট করুন",
+    yourPosts: "আপনার পোস্টসমূহ",
+    noPosts: "এখনও কোনো পোস্ট নেই। পোস্ট করা শুরু করুন!",
+    loadingPosts: "আপনার পোস্ট লোড হচ্ছে...",
+    edit: "✏️ এডিট",
+    delete: "🗑️ ডিলিট",
+    namePlaceholder: "আপনার নাম",
+    fileLabel: "ফাইল নির্বাচন করুন"
+  }
+};
+
+function applyLanguage(lang) {
+  const t = translations[lang];
+
+  // Top button
+  langBtn.textContent = t.langBtn;
+
+  // Page texts
+  document.querySelector(".profile-info h2").textContent = t.myProfile;
+  document.getElementById("updateProfileBtn").textContent = t.updateProfile;
+  document.getElementById("nameInput").placeholder = t.namePlaceholder;
+
+  const postsHeader = document.querySelector(".posts-section h3");
+  if (postsHeader) postsHeader.textContent = t.yourPosts;
+
+  // Replace all Edit/Delete buttons once loaded
+  document.querySelectorAll(".btn.edit").forEach(b => b.textContent = t.edit);
+  document.querySelectorAll(".btn.danger").forEach(b => b.textContent = t.delete);
+
+  // Replace loading/no-post text dynamically
+  if (yourPosts.textContent.includes("Loading")) {
+    yourPosts.innerHTML = `<div class="loading">${t.loadingPosts}</div>`;
+  }
+}
+
+function loadLanguage() {
+  const lang = localStorage.getItem("lang") || "en";
+  applyLanguage(lang);
+}
+
+function toggleLang() {
+  const current = localStorage.getItem("lang") || "en";
+  const next = current === "en" ? "bn" : "en";
+  localStorage.setItem("lang", next);
+  applyLanguage(next);
+}
+
+langBtn.addEventListener("click", toggleLang);
+loadLanguage();
+
+// ------------------------ END LANGUAGE SYSTEM ------------------------
+
+  </script>
+</body>
+</html>

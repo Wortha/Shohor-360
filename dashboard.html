@@ -1,0 +1,211 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard</title>
+<link rel="icon" type="image/png" href="Images/main logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top-bar">
+<a href="#"><img src="Images/main logo.png" alt="Shohor 360" class="logo"></a>
+<div class="title"><h1>shohor <span>360</span></h1></div>
+<div class="top-controls" style="display:flex;align-items:center;gap:10px;">
+<button id="langBtn" class="btn">En/বাং</button>
+<button id="themeBtn" class="btn">Theme</button>
+<div class="user-actions" style="display:flex;align-items:center;gap:8px;">
+<img id="topProfilePic" src="Images/default-avatar.png" alt="Profile"
+style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+<a id="profileLink" href="profile.html" style="color:inherit; text-decoration:none;font-weight:600;">User</a>
+<button id="logoutBtn" class="btn">Logout</button>
+<a href="admin.html" class="btn" id="adminBtn"
+style="display:none;">Admin Panel</a>
+</div>
+</div>
+</header>
+<div class="main-content">
+<aside class="left-bar">
+<div class="left-title">Category</div>
+<div id="categories" class="categories">
+<a class="category-btn active" data-category="All">All</a>
+<a class="category-btn" data-category="Roads">Roads & Transportation</a>
+<a class="category-btn" data-category="Electricity">Electricity</a>
+<a class="category-btn" data-category="Water">Water Supply & Sewerage</a>
+<a class="category-btn" data-category="Sanitation">Sanitation & Waste Management</a>
+<a class="category-btn" data-category="Health">Public Health & Hygiene</a>
+<a class="category-btn" data-category="Building">Building & Infrastructure</a>
+<a class="category-btn" data-category="Security">Public Security</a>
+<a class="category-btn" data-category="Parks">Parks & Environment</a>
+<a class="category-btn" data-category="Civic">Civic Services & Administration</a>
+<a class="category-btn" data-category="Transport">Public Transport & Vehicles</a>
+<a class="category-btn" data-category="Noise">Noise, Air & Environment Pollution</a>
+<a class="category-btn" data-category="Disaster">Disaster Management</a>
+</div>
+</aside>
+<section class="content-area">
+<div class="post-bar">
+<input id="postTitle" class="post" type="text" placeholder="Short title (e.g. Pothole near market)" />
+<select id="postCategory" class="post">
+<option value="" disabled selected>Select category</option>
+<option value="Roads">Roads & Transportation</option>
+<option value="Electricity">Electricity</option>
+<option value="Water">Water Supply & Sewerage</option>
+<option value="Sanitation">Sanitation & Waste Management</option>
+<option value="Health">Public Health & Hygiene</option>
+<option value="Building">Building & Infrastructure</option>
+<option value="Security">Public Security</option>
+<option value="Parks">Parks & Environment</option>
+<option value="Civic">Civic Services & Administration</option>
+<option value="Transport">Public Transport & Vehicles</option>
+<option value="Noise">Noise, Air & Environment Pollution</option>
+<option value="Disaster">Disaster Management</option>
+</select>
+<textarea id="postContent" class="post" rows="3" placeholder="Describe the issue..."></textarea>
+<input type="file" id="postImage" accept="image/*,video/*" class="post" />
+<div class="location-section" style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+<button type="button" id="getLocationBtn" class="btn">📍 Use My Location</button>
+<input type="text" id="locationInput" placeholder="Enter location" style="flex:1;padding:8px;border-radius:6px;border:1px solid #ccc;">
+<label style="margin-left:8px;"><input type="checkbox" id="anonymousCheckbox"> Post anonymously</label>
+</div>
+<button id="createPost" class="primary" style="margin-top:10px;">Post</button>
+</div>
+<div id="posts" class="posts" style="margin-top:20px;"></div>
+</section>
+</div>
+<script type="module" src="js/app-firebase.js"></script>
+<script>
+// Language and Theme helpers
+const langBtn = document.getElementById('langBtn');
+const themeBtn = document.getElementById('themeBtn');
+
+// Language translations
+const translations = {
+  en: {
+    langBtn: 'En/বাং',
+    category: 'Category',
+    all: 'All',
+    roads: 'Roads & Transportation',
+    electricity: 'Electricity',
+    water: 'Water Supply & Sewerage',
+    sanitation: 'Sanitation & Waste Management',
+    health: 'Public Health & Hygiene',
+    building: 'Building & Infrastructure',
+    security: 'Public Security',
+    parks: 'Parks & Environment',
+    civic: 'Civic Services & Administration',
+    transport: 'Public Transport & Vehicles',
+    noise: 'Noise, Air & Environment Pollution',
+    disaster: 'Disaster Management',
+    postTitle: 'Short title (e.g. Pothole near market)',
+    selectCategory: 'Select category',
+    postContent: 'Describe the issue...',
+    location: 'Enter location',
+    useLocation: '📍 Use My Location',
+    anonymous: 'Post anonymously',
+    postBtn: 'Post'
+  },
+  bn: {
+    langBtn: 'En/বাং',
+    category: 'শ্রেণী',
+    all: 'সব',
+    roads: 'সড়ক ও পরিবহন',
+    electricity: 'বিদ্যুৎ',
+    water: 'পানি সরবরাহ ও পয়ঃনিষ্কাশন ব্যবস্থা',
+    sanitation: 'স্যানিটেশন ও বর্জ্য ব্যবস্থাপনা',
+    health: 'জনস্বাস্থ্য ও স্বাস্থ্যবিধি',
+    building: 'বিল্ডিং এবং অবকাঠামো',
+    security: 'জননিরাপত্তা',
+    parks: 'পার্ক এবং পরিবেশ',
+    civic: 'নাগরিক সেবা ও প্রশাসন',
+    transport: 'গণপরিবহন ও যানবাহন',
+    noise: 'শব্দ, বায়ু এবং পরিবেশ দূষণ',
+    disaster: 'দুর্যোগ ব্যবস্থাপনা',
+    postTitle: 'সংক্ষিপ্ত শিরোনাম (যেমন বাজারের কাছে গর্ত)',
+    selectCategory: 'বিভাগ নির্বাচন করুন',
+    postContent: 'সমস্যা বর্ণনা করুন...',
+    location: 'অবস্থান লিখুন',
+    useLocation: '📍 আমার অবস্থান ব্যবহার করুন',
+    anonymous: 'বেনামে পোস্ট করুন',
+    postBtn: 'পোস্ট'
+  }
+};
+
+function loadSettings() {
+  const theme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+  
+  const lang = localStorage.getItem('lang') || 'en';
+  applyLanguage(lang);
+}
+
+function applyLanguage(lang) {
+  const t = translations[lang];
+  
+  // Update UI elements
+  document.querySelector('.left-title').textContent = t.category;
+  document.querySelector('[data-category="All"]').textContent = t.all;
+  document.querySelector('[data-category="Roads"]').textContent = t.roads;
+  document.querySelector('[data-category="Electricity"]').textContent = t.electricity;
+  document.querySelector('[data-category="Water"]').textContent = t.water;
+  document.querySelector('[data-category="Sanitation"]').textContent = t.sanitation;
+  document.querySelector('[data-category="Health"]').textContent = t.health;
+  document.querySelector('[data-category="Building"]').textContent = t.building;
+  document.querySelector('[data-category="Security"]').textContent = t.security;
+  document.querySelector('[data-category="Parks"]').textContent = t.parks;
+  document.querySelector('[data-category="Civic"]').textContent = t.civic;
+  document.querySelector('[data-category="Transport"]').textContent = t.transport;
+  document.querySelector('[data-category="Noise"]').textContent = t.noise;
+  document.querySelector('[data-category="Disaster"]').textContent = t.disaster;
+  
+  document.getElementById('postTitle').placeholder = t.postTitle;
+  document.getElementById('postContent').placeholder = t.postContent;
+  document.getElementById('locationInput').placeholder = t.location;
+  document.getElementById('getLocationBtn').textContent = t.useLocation;
+  document.querySelector('label[style*="margin-left"]').childNodes[1].textContent = ' ' + t.anonymous;
+  document.getElementById('createPost').textContent = t.postBtn;
+  
+  // Update select dropdown options
+  const selectElement = document.getElementById('postCategory');
+  const options = selectElement.querySelectorAll('option');
+  
+  options[0].textContent = t.selectCategory; // "Select category"
+  options[1].textContent = t.roads;          // Roads
+  options[2].textContent = t.electricity;    // Electricity
+  options[3].textContent = t.water;          // Water
+  options[4].textContent = t.sanitation;     // Sanitation
+  options[5].textContent = t.health;         // Health
+  options[6].textContent = t.building;       // Building
+  options[7].textContent = t.security;       // Security
+  options[8].textContent = t.parks;          // Parks
+  options[9].textContent = t.civic;          // Civic
+  options[10].textContent = t.transport;     // Transport
+  options[11].textContent = t.noise;         // Noise
+  options[12].textContent = t.disaster;      // Disaster
+  
+  langBtn.textContent = t.langBtn;
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  themeBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+}
+
+function toggleLang() {
+  const cur = localStorage.getItem('lang') || 'en';
+  const next = cur === 'en' ? 'bn' : 'en';
+  localStorage.setItem('lang', next);
+  applyLanguage(next);
+  console.log('Language switched to:', next);
+}
+
+langBtn.addEventListener('click', toggleLang);
+themeBtn.addEventListener('click', toggleTheme);
+loadSettings();
+</script>
+</body>
+</html>

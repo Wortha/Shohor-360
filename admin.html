@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin Panel — Shohor 360</title>
+  <link rel="icon" type="image/png" href="Images/main logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #333; color: #fff; }
+    .top-bar img.logo { width: 40px; }
+    .top-bar h1 { margin: 0; font-size: 1.5rem; }
+    .btn { padding: 5px 10px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f4f4f4; }
+    select { padding: 3px; }
+    img.post-img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; }
+    iframe.map-frame { width: 100%; height: 150px; border: none; border-radius: 8px; margin-top: 5px; }
+    a.map-link { display: inline-block; color: #0077cc; margin-top: 4px; text-decoration: none; }
+    a.map-link:hover { text-decoration: underline; }
+    .admin-user { display:flex; align-items:center; gap:8px; }
+    .admin-user img { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <img src="Images/main logo.png" alt="Shohor 360" class="logo">
+    <h1>Admin Panel</h1>
+    <div>
+      <span id="username"></span>
+      <button id="logoutBtn" class="btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="admin-content">
+    <table id="postsTable">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Content</th>
+          <th>Image</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Posts will be populated here by JS -->
+      </tbody>
+    </table>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, onSnapshot, updateDoc, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBgP4ot9wUtZUeFXhqOZ7DemJLj84OdcQ",
+      authDomain: "shohor360-bywor.firebaseapp.com",
+      projectId: "shohor360-bywor",
+      storageBucket: "shohor360-bywor.firebasestorage.app",
+      messagingSenderId: "422773808409",
+      appId: "1:422773808409:web:4b00585cc4f79c5afc7988"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const postsTableBody = document.querySelector("#postsTable tbody");
+
+    // Redirect non-admin users
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.href = "signin.html";
+        return;
+      }
+
+      const userDoc = await getDoc(doc(db, "users", user.uid));
+      if (!userDoc.exists() || userDoc.data().role !== "admin") {
+        alert("Access denied! Admins only.");
+        window.location.href = "signin.html";
+        return;
+      }
+
+      document.getElementById("username").textContent = user.email;
+
+      const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(postsQuery, snapshot => {
+        postsTableBody.innerHTML = ""; // clear
+        snapshot.forEach(async docSnap => {
+          const postData = docSnap.data();
+          const postId = docSnap.id;
+
+          // ✅ NEW: Fetch LATEST user profile dynamically
+          let authorName = "Unknown";
+          let authorPic = "Images/no_dp.jpg";
+          
+          if (postData.userId && !postData.anonymous) {
+            try {
+              const uDoc = await getDoc(doc(db, "users", postData.userId));
+              if (uDoc.exists()) {
+                const ud = uDoc.data();
+                authorName = ud.name || "Unknown";
+                authorPic = ud.profilePic || "Images/no_dp.jpg";
+              }
+            } catch (err) {
+              console.warn("Could not fetch user data:", err);
+              // Fallback to stored data
+              authorName = postData.userName || "Unknown";
+              authorPic = postData.userPic || "Images/no_dp.jpg";
+            }
+          } else if (postData.anonymous) {
+            // Anonymous handling
+            authorName = "Anonymous";
+            authorPic = "Images/no_dp.jpg";
+          } else {
+            // Fallback to stored data
+            authorName = postData.userName || "Unknown";
+            authorPic = postData.userPic || "Images/no_dp.jpg";
+          }
+
+          const locationText = postData.location || "Not provided";
+          const encodedLocation = encodeURIComponent(locationText);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>
+              <div class="admin-user">
+                <img src="${authorPic}" alt="${authorName}" onerror="this.src='Images/no_dp.jpg'">
+                <div>${authorName}</div>
+              </div>
+            </td>
+            <td>${postData.title || ""}</td>
+            <td>${postData.category || ""}</td>
+            <td>${postData.content || ""}</td>
+            <td>${postData.imageUrl ? `<img class="post-img" src="${postData.imageUrl}">` : ""}</td>
+            <td>
+              ${locationText}
+              ${postData.location ? `<br><a class="map-link" href="https://www.google.com/maps?q=${encodedLocation}" target="_blank">View on Map</a>
+              <iframe class="map-frame" src="https://www.google.com/maps?q=${encodedLocation}&output=embed"></iframe>` : ""}
+            </td>
+            <td>
+              <select data-id="${postId}">
+                <option value="Pending" ${postData.status==="Pending"?"selected":""}>Pending</option>
+                <option value="Done" ${postData.status==="Done"?"selected":""}>Done</option>
+              </select>
+              <span class="status-msg" style="display:none;color:green;font-size:0.8rem;margin-left:5px;">Updated!</span>
+            </td>
+            <td>${postData.createdAt?.toDate?.() ? postData.createdAt.toDate().toLocaleString() : ""}</td>
+          `;
+          postsTableBody.appendChild(tr);
+
+          const select = tr.querySelector("select");
+          const statusMsg = tr.querySelector(".status-msg");
+          select.addEventListener("change", async () => {
+            await updateDoc(doc(db, "posts", postId), { status: select.value });
+            statusMsg.style.display = "inline";
+            setTimeout(() => statusMsg.style.display = "none", 2000);
+          });
+        });
+      });
+    });
+    // logout
+    const logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+  </script>
+
+</body>
+</html>
